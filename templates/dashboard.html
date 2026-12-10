@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | TripVerse AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body class="dashboard-body">
+
+<header class="dashboard-nav">
+    <a href="{{ url_for('home') }}" class="auth-brand">T <span>tripverse.ai</span></a>
+
+    <div class="dashboard-nav-right">
+        <a class="dashboard-journey-link" href="#myjourney">My Journey</a>
+        <span class="user-avatar">{{ user.name[0]|upper }}</span>
+        <span class="dashboard-user">{{ user.name }}</span>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <button class="logout-button" type="submit">Logout ↗</button>
+        </form>
+    </div>
+</header>
+
+<main class="dashboard-main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="dashboard-welcome">
+        <div>
+            <p class="form-kicker">YOUR PERSONAL TRAVEL SPACE</p>
+            <h1>Welcome,<br><em>{{ user.name }}.</em></h1>
+            <p>Your next unforgettable journey is waiting to be discovered.</p>
+            <a href="#tripmind" class="button button-dark">
+                Plan a journey ↗
+            </a>
+        </div>
+        <div class="welcome-mark">TV<br>EXPLORER</div>
+    </section>
+
+    <section class="journey-section" id="myjourney" aria-labelledby="journeyHeading">
+        <div class="journey-heading">
+            <div>
+                <p class="form-kicker">MY JOURNEY · YOUR TRAVEL, IN ONE PLACE</p>
+                <h2 id="journeyHeading">A life measured<br><em>in journeys.</em></h2>
+                <p>Keep your trips, saved places, itineraries and travel notes together. Your information is private to your account.</p>
+            </div>
+            <span>06 / YOUR TRAVEL ARCHIVE</span>
+        </div>
+
+        <div class="journey-analytics" aria-label="Travel analytics">
+            <article><span>TRIPS PLANNED</span><strong id="journeyTripsPlanned">—</strong></article>
+            <article><span>COMPLETED</span><strong id="journeyTripsCompleted">—</strong></article>
+            <article><span>SAVED DESTINATIONS</span><strong id="journeySavedCount">—</strong></article>
+            <article><span>ESTIMATED SPENDING</span><strong id="journeyEstimatedSpend">—</strong></article>
+            <article><span>TRACKED ACTUAL SPENDING</span><strong id="journeyActualSpend">—</strong></article>
+            <article><span>UPCOMING TRIPS</span><strong id="journeyUpcomingCount">—</strong></article>
+        </div>
+        <p class="journey-status" id="journeyStatus" role="status" aria-live="polite">Loading your personal travel space…</p>
+
+        <div class="journey-columns">
+            <section class="journey-panel journey-profile-panel" aria-labelledby="journeyProfileHeading">
+                <div class="journey-panel-heading">
+                    <div class="journey-avatar" id="journeyAvatar" aria-hidden="true">{{ user.name[0]|upper }}</div>
+                    <div>
+                        <p class="form-kicker">PERSONAL TRAVEL PROFILE</p>
+                        <h3 id="journeyProfileHeading">Travel, your way.</h3>
+                    </div>
+                </div>
+                <form id="journeyProfileForm" class="journey-form">
+                    <label><span>NAME</span><input name="name" maxlength="80" required></label>
+                    <label><span>EMAIL</span><input name="email" type="email" maxlength="254" required></label>
+                    <fieldset class="journey-category-choices">
+                        <legend>FAVOURITE CATEGORIES</legend>
+                        <div>
+                            {% for category in explore_categories %}
+                                <label><input type="checkbox" name="favorite_categories" value="{{ category.id }}"><span>{{ category.label }}</span></label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    <label>
+                        <span>PREFERRED TRAVEL STYLE</span>
+                        <select name="preferred_travel_style" required>
+                            <option value="budget">Budget</option>
+                            <option value="comfort">Comfort</option>
+                            <option value="luxury">Luxury</option>
+                        </select>
+                    </label>
+                    <div class="journey-budget-range">
+                        <label><span>MIN BUDGET · INR</span><input name="preferred_budget_min_inr" type="number" min="1" max="100000000" step="1" placeholder="Optional"></label>
+                        <label><span>MAX BUDGET · INR</span><input name="preferred_budget_max_inr" type="number" min="1" max="100000000" step="1" placeholder="Optional"></label>
+                    </div>
+                    <button class="button button-dark" id="journeyProfileSave" type="submit">Update my profile ↗</button>
+                    <p class="journey-form-status" id="journeyProfileStatus" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+
+            <section class="journey-panel" aria-labelledby="journeyTripsHeading">
+                <div class="journey-panel-heading">
+                    <div>
+                        <p class="form-kicker">MY TRIPS</p>
+                        <h3 id="journeyTripsHeading">Put a date to the daydream.</h3>
+                    </div>
+                </div>
+                <form id="journeyTripForm" class="journey-form">
+                    <input type="hidden" name="trip_id" id="journeyTripId">
+                    <div class="journey-trip-fields">
+                        <label><span>DESTINATION</span><input name="destination" maxlength="120" required></label>
+                        <label><span>STARTING CITY</span><input name="starting_city" maxlength="100" placeholder="Optional"></label>
+                        <label><span>TRAVEL DATE</span><input name="start_date" type="date" required></label>
+                        <label><span>DAYS</span><input name="days" type="number" min="1" max="60" value="5" required></label>
+                        <label><span>TRAVELLERS</span><input name="travellers" type="number" min="1" max="20" value="2" required></label>
+                        <label><span>BUDGET · INR</span><input name="budget_inr" type="number" min="1" max="100000000" step="1" required></label>
+                        <label><span>TRAVEL STYLE</span><select name="travel_style"><option value="budget">Budget</option><option value="comfort" selected>Comfort</option><option value="luxury">Luxury</option></select></label>
+                    </div>
+                    <label><span>TRAVEL NOTES</span><textarea name="travel_notes" maxlength="1000" rows="3" placeholder="A memory, a detail to remember, or a note for later."></textarea></label>
+                    <div class="journey-form-actions">
+                        <button class="button button-dark" id="journeyTripSave" type="submit">Save this trip ↗</button>
+                        <button class="smartbudget-secondary-button" id="journeyTripCancel" type="button" hidden>Cancel edit</button>
+                    </div>
+                    <p class="journey-form-status" id="journeyTripStatus" role="status" aria-live="polite"></p>
+                </form>
+                <div class="journey-card-grid" id="journeyTrips"></div>
+                <p class="journey-empty" id="journeyTripsEmpty" hidden>No saved trips yet. Add your first trip above.</p>
+            </section>
+        </div>
+
+        <section class="journey-subsection" aria-labelledby="journeySavedPlacesHeading">
+            <div class="journey-subheading">
+                <div><p class="form-kicker">SAVED DESTINATIONS</p><h3 id="journeySavedPlacesHeading">Places worth keeping close.</h3></div>
+                <a class="journey-text-link" href="#explore360">Explore destinations ↗</a>
+            </div>
+            <div class="journey-card-grid" id="journeySavedPlaces"></div>
+            <p class="journey-empty" id="journeySavedPlacesEmpty" hidden>No saved destinations yet. Save a place from Explore360 to see it here.</p>
+        </section>
+
+        <section class="journey-subsection" aria-labelledby="journeyItinerariesHeading">
+            <div class="journey-subheading">
+                <div><p class="form-kicker">MY ITINERARIES</p><h3 id="journeyItinerariesHeading">Plans worth returning to.</h3></div>
+                <a class="journey-text-link" href="#tripmind">Create with TripMind AI ↗</a>
+            </div>
+            <div class="journey-card-grid" id="journeyItineraries"></div>
+            <p class="journey-empty" id="journeyItinerariesEmpty" hidden>Your TripMind itineraries will be saved here.</p>
+            <article class="journey-itinerary-detail" id="journeyItineraryDetail" hidden>
+                <div class="journey-subheading">
+                    <div><p class="form-kicker">SAVED JOURNEY</p><h3 id="journeyItineraryTitle"></h3></div>
+                    <button class="smartbudget-secondary-button" id="journeyItineraryClose" type="button">Close</button>
+                </div>
+                <div class="tripmind-day-grid" id="journeyItineraryDays"></div>
+                <div class="tripmind-tips"><h4>Good to know</h4><ul id="journeyItineraryTips"></ul></div>
+            </article>
+        </section>
+
+        <section class="journey-subsection" aria-labelledby="journeyHistoryHeading">
+            <div class="journey-subheading">
+                <div><p class="form-kicker">TRAVEL HISTORY</p><h3 id="journeyHistoryHeading">The places that stayed with you.</h3></div>
+            </div>
+            <div class="journey-history-list" id="journeyHistory"></div>
+            <p class="journey-empty" id="journeyHistoryEmpty" hidden>Completed trips and personal notes will appear here.</p>
+        </section>
+    </section>
+
+    <section class="tripmind-section" id="tripmind">
+        <div class="tripmind-heading">
+            <div>
+                <p class="form-kicker">TRIPMIND AI · YOUR PERSONAL ITINERARY</p>
+                <h2>Make room for<br><em>the unexpected.</em></h2>
+                <p>Share a few trip details and TripMind AI will shape a day-by-day plan around your interests and budget.</p>
+            </div>
+            <span class="tripmind-edition">01 / PLAN WITH INTENTION</span>
+        </div>
+
+        <div class="tripmind-layout">
+            <form
+                class="tripmind-form"
+                id="tripPlannerForm"
+                method="POST"
+                action="{{ url_for('generate_trip_plan') }}"
+            >
+                <input type="hidden" name="weather_context" id="tripPlannerWeatherContext">
+                <div class="tripmind-fields">
+                    <label>
+                        <span>DESTINATION</span>
+                        <input type="text" name="destination" maxlength="100" placeholder="e.g. Kyoto" required>
+                    </label>
+                    <label>
+                        <span>STARTING CITY</span>
+                        <input type="text" name="starting_city" maxlength="100" placeholder="e.g. Mumbai" required>
+                    </label>
+                    <label>
+                        <span>TRAVEL DATE</span>
+                        <input type="date" name="travel_date" min="{{ min_trip_date }}" required>
+                    </label>
+                    <label>
+                        <span>NUMBER OF DAYS</span>
+                        <input type="number" name="days" min="1" max="30" value="5" required>
+                    </label>
+                    <label>
+                        <span>TOTAL BUDGET · INR</span>
+                        <input type="number" name="budget_inr" min="1" max="100000000" step="1" placeholder="e.g. 75000" required>
+                    </label>
+                    <label>
+                        <span>TRAVELLERS</span>
+                        <input type="number" name="travellers" min="1" max="20" value="2" required>
+                    </label>
+                    <label class="tripmind-style">
+                        <span>TRAVEL STYLE</span>
+                        <select name="travel_style" required>
+                            <option value="budget">Budget</option>
+                            <option value="comfort" selected>Comfort</option>
+                            <option value="luxury">Luxury</option>
+                        </select>
+                    </label>
+                </div>
+
+                <fieldset class="tripmind-interests" tabindex="-1">
+                    <legend>WHAT DO YOU LOVE?</legend>
+                    <div class="tripmind-interest-options">
+                        <label><input type="checkbox" name="interests" value="nature"><span>Nature</span></label>
+                        <label><input type="checkbox" name="interests" value="adventure"><span>Adventure</span></label>
+                        <label><input type="checkbox" name="interests" value="food"><span>Food</span></label>
+                        <label><input type="checkbox" name="interests" value="culture"><span>Culture</span></label>
+                        <label><input type="checkbox" name="interests" value="history"><span>History</span></label>
+                        <label><input type="checkbox" name="interests" value="photography"><span>Photography</span></label>
+                        <label><input type="checkbox" name="interests" value="relaxation"><span>Relaxation</span></label>
+                    </div>
+                </fieldset>
+
+                <button class="button button-dark tripmind-submit" id="tripPlannerSubmit" type="submit">
+                    Create my itinerary <span>↗</span>
+                </button>
+                <p class="tripmind-status" id="tripPlannerStatus" role="status" aria-live="polite">
+                    Generated itineraries are saved privately to My Journey.
+                </p>
+            </form>
+
+            <aside class="tripmind-aside">
+                <span class="tripmind-aside-index">A MORE THOUGHTFUL WAY TO GO</span>
+                <div class="tripmind-orbit" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <strong>TV</strong>
+                </div>
+                <p>From first light to last stop, find a rhythm that feels like yours.</p>
+                <small>TRIPMIND PLANNING GUIDANCE · VERIFY LOCAL DETAILS BEFORE YOU TRAVEL</small>
+            </aside>
+        </div>
+
+        <section class="tripmind-results" id="tripPlanResults" aria-label="Your TripMind AI itinerary" hidden>
+            <div class="tripmind-results-heading">
+                <div>
+                    <p class="form-kicker">YOUR JOURNEY, CONSIDERED</p>
+                    <h3 id="tripPlanTitle"></h3>
+                    <p id="tripPlanMeta"></p>
+                </div>
+                <div class="tripmind-total">
+                    <span>ESTIMATED TOTAL · INR</span>
+                    <strong id="tripPlanTotal"></strong>
+                </div>
+            </div>
+            <div class="tripmind-day-grid" id="tripPlanDays"></div>
+            <div class="tripmind-tips">
+                <h4>Good to know</h4>
+                <ul id="tripPlanTips"></ul>
+                <p>Costs are approximate planning estimates, not live prices or booking quotes. Confirm costs, opening times, entry rules and local guidance before booking.</p>
+            </div>
+        </section>
+    </section>
+
+    <section class="weatherwise-section" id="weatherwise">
+    <div class="weatherwise-heading">
+        <div>
+            <p class="form-kicker">WEATHERWISE AI · A FORECAST FOR THE WAY</p>
+            <h2>Go with the<br><em>weather.</em></h2>
+            <p>Check live model conditions, plan around the forecast, and get practical packing suggestions for your destination.</p>
+        </div>
+        <span>03 / TRAVEL WITH AWARENESS</span>
+    </div>
+
+    <div class="weatherwise-notice">
+        <span>FORECAST, NOT GUARANTEE</span>
+        <p>Weather is supplied by Open-Meteo forecast models and is available up to 16 days ahead. Threshold-based planning alerts are not official warnings. Confirm safety-critical information with local authorities.</p>
+    </div>
+
+    <form class="weatherwise-form" id="weatherWiseSearchForm" action="{{ url_for('get_weather_forecast') }}">
+        <div class="weatherwise-fields">
+            <label class="weatherwise-destination-search">
+                <span>DESTINATION OR CITY</span>
+                <div>
+                    <input id="weatherWiseQuery" type="search" maxlength="100" placeholder="e.g. Jaipur, India" autocomplete="off" required>
+                    <button class="smartbudget-secondary-button" id="weatherWiseLocationSearch" type="button">Search places</button>
+                </div>
+            </label>
+            <label>
+                <span>MATCHING LOCATIONS</span>
+                <select id="weatherWiseLocationSelect" aria-describedby="weatherWiseStatus">
+                    <option value="">Search places or choose a saved destination</option>
+                </select>
+            </label>
+            <label>
+                <span>FIRST TRAVEL DATE</span>
+                <input id="weatherWiseStartDate" type="date" min="{{ min_trip_date }}" value="{{ min_trip_date }}" required>
+            </label>
+            <label>
+                <span>TRIP LENGTH · DAYS</span>
+                <input id="weatherWiseDays" type="number" min="1" max="30" value="5" required>
+            </label>
+            <label>
+                <span>SAVED TRIPS · SMARTBUDGET</span>
+                <select id="weatherWiseSavedTrip">
+                    <option value="">Choose a saved trip plan</option>
+                </select>
+            </label>
+            <label>
+                <span>SAVED EXPLORE360 DESTINATIONS</span>
+                <select id="weatherWiseSavedPlace">
+                    <option value="">Choose a saved destination</option>
+                </select>
+            </label>
+        </div>
+        <div class="weatherwise-form-actions">
+            <button class="button button-dark" id="weatherWiseCheckButton" type="submit" disabled>Check destination weather ↗</button>
+            <p class="weatherwise-status" id="weatherWiseStatus" role="status" aria-live="polite">
+                Search for a location, or choose a saved trip or Explore360 destination.
+            </p>
+        </div>
+    </form>
+
+    <p class="weatherwise-attribution" id="weatherWiseAttribution">
+        Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>,
+        licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+        Values are rounded for display and forecasts may change. Location data is based on
+        <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.
+    </p>
+
+    <section class="weatherwise-results" id="weatherWiseResults" aria-label="Destination 
