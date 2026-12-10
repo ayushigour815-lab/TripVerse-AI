@@ -338,4 +338,603 @@
         <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>.
     </p>
 
-    <section class="weatherwise-results" id="weatherWiseResults" aria-label="Destination 
+    <section class="weatherwise-results" id="weatherWiseResults" aria-label="Destination weather report" hidden>
+        <div class="weatherwise-report-heading">
+            <div>
+                <p class="form-kicker">DESTINATION CONDITIONS</p>
+                <h3 id="weatherWisePlaceName"></h3>
+                <p id="weatherWiseObserved"></p>
+            </div>
+            <span class="weatherwise-current-condition" id="weatherWiseCondition"></span>
+        </div>
+
+        <div class="weatherwise-current-grid">
+            <article class="weatherwise-current-card weatherwise-current-primary">
+                <span>CURRENT TEMPERATURE</span>
+                <strong id="weatherWiseTemperature">—</strong>
+            </article>
+            <article class="weatherwise-current-card">
+                <span>FEELS LIKE</span>
+                <strong id="weatherWiseFeelsLike">—</strong>
+            </article>
+            <article class="weatherwise-current-card">
+                <span>HUMIDITY</span>
+                <strong id="weatherWiseHumidity">—</strong>
+            </article>
+            <article class="weatherwise-current-card">
+                <span>WIND SPEED</span>
+                <strong id="weatherWiseWind">—</strong>
+            </article>
+        </div>
+
+        <div class="weatherwise-alert-panel">
+            <div>
+                <p class="form-kicker">TRAVEL ALERTS</p>
+                <h4>Conditions to keep in mind.</h4>
+            </div>
+            <ul class="weatherwise-alert-list" id="weatherWiseAlerts"></ul>
+            <p class="weatherwise-disclaimer" id="weatherWiseAlertDisclaimer"></p>
+        </div>
+
+        <div class="weatherwise-forecast-panel">
+            <div class="weatherwise-forecast-heading">
+                <div>
+                    <p class="form-kicker">SELECTED TRAVEL DATES</p>
+                    <h4>Plan around the outlook.</h4>
+                </div>
+                <span id="weatherWiseForecastNote"></span>
+            </div>
+            <div class="weatherwise-forecast-grid" id="weatherWiseForecast"></div>
+        </div>
+
+        <div class="weatherwise-recommendations">
+            <div>
+                <p class="form-kicker">WEATHER-BASED ACTIVITY IDEAS</p>
+                <h4 id="weatherWiseRecommendationHeading">A flexible plan for the day.</h4>
+            </div>
+            <ul id="weatherWiseRecommendations"></ul>
+        </div>
+
+        <div class="weatherwise-ai-panel">
+            <div>
+                <p class="form-kicker">WEATHERWISE AI · PACKING ASSISTANT</p>
+                <h4>Pack for the place and the forecast.</h4>
+                <p>Get a practical list based on this destination, travel dates and current forecast.</p>
+                <button class="button button-dark" id="weatherWisePackingButton" type="button">Suggest what to pack ↗</button>
+                <p class="weatherwise-status" id="weatherWisePackingStatus" role="status" aria-live="polite"></p>
+            </div>
+            <ul id="weatherWisePackingList"></ul>
+        </div>
+
+        <div class="weatherwise-report-actions">
+            <button class="smartbudget-secondary-button" id="weatherWiseTripMindButton" type="button">Use weather suggestions in TripMind ↗</button>
+            <p id="weatherWiseTripMindStatus" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+    </section>
+
+    <section class="safe-route-section" id="safeRoute" aria-labelledby="safeRouteHeading">
+        <div class="safe-route-heading">
+            <div>
+                <p class="form-kicker">SAFEROUTE · PLAN THE ROAD AHEAD</p>
+                <h2 id="safeRouteHeading">A clearer route.<br><em>A more considered journey.</em></h2>
+                <p>Request a road route between two places. Route options and map tiles need an internet connection; general safety guidance remains available offline.</p>
+            </div>
+            <span>04 / TRAVEL WITH CARE</span>
+        </div>
+
+        <div class="safe-route-notice">
+            <span>ROUTE DATA, NOT A SAFETY SCORE</span>
+            <p>OSRM provides route geometry, distance and estimated duration only. This feature does not provide live traffic, road closures, accident statistics, crime data or safety ratings.</p>
+        </div>
+
+        <form class="safe-route-form" id="safeRouteForm" action="{{ url_for('generate_safe_route') }}">
+            <div class="safe-route-fields">
+                <label>
+                    <span>USE A SAVED TRIP · OPTIONAL</span>
+                    <select id="safeRouteSavedTrip">
+                        <option value="">Enter locations manually</option>
+                    </select>
+                </label>
+                <label>
+                    <span>STARTING POINT</span>
+                    <input id="safeRouteOrigin" name="origin" type="text" minlength="2" maxlength="120" placeholder="e.g. Bhopal, Madhya Pradesh" autocomplete="street-address" required>
+                </label>
+                <label>
+                    <span>DESTINATION</span>
+                    <input id="safeRouteDestination" name="destination" type="text" minlength="2" maxlength="120" placeholder="e.g. Pachmarhi, Madhya Pradesh" autocomplete="street-address" required>
+                </label>
+            </div>
+
+            <div class="safe-route-match-grid">
+                <label id="safeRouteOriginMatchGroup" hidden>
+                    <span>CONFIRM STARTING PLACE</span>
+                    <select id="safeRouteOriginMatch" aria-label="Confirm starting place"></select>
+                </label>
+                <label id="safeRouteDestinationMatchGroup" hidden>
+                    <span>CONFIRM DESTINATION PLACE</span>
+                    <select id="safeRouteDestinationMatch" aria-label="Confirm destination place"></select>
+                </label>
+            </div>
+
+            <div class="safe-route-form-actions">
+                <button class="button button-dark" id="safeRouteSubmit" type="submit">Find a road route ↗</button>
+                <p class="safe-route-status" id="safeRouteStatus" role="status" aria-live="polite">
+                    Choose a saved trip or enter both locations to begin.
+                </p>
+            </div>
+        </form>
+
+        <section class="safe-route-results" id="safeRouteResults" aria-label="Road route information" hidden>
+            <div class="safe-route-results-heading">
+                <div>
+                    <p class="form-kicker">AVAILABLE ROAD ROUTE</p>
+                    <h3 id="safeRouteTitle"></h3>
+                    <p id="safeRouteSource"></p>
+                </div>
+                <label id="safeRouteAlternativeGroup" hidden>
+                    <span>ROUTE OPTIONS</span>
+                    <select id="safeRouteAlternative" aria-label="Available route alternatives"></select>
+                </label>
+            </div>
+
+            <div class="safe-route-metrics">
+                <article>
+                    <span>ROUTE DISTANCE</span>
+                    <strong id="safeRouteDistance">—</strong>
+                </article>
+                <article>
+                    <span>ESTIMATED DURATION · NO LIVE TRAFFIC</span>
+                    <strong id="safeRouteDuration">—</strong>
+                </article>
+            </div>
+
+            <div class="safe-route-map-shell" id="safeRouteMapShell" hidden>
+                <div id="safeRouteMap" role="application" aria-label="Map showing the selected road route"></div>
+                <p class="safe-route-map-fallback" id="safeRouteMapFallback" role="status" aria-live="polite" hidden></p>
+            </div>
+            <p class="safe-route-attribution">
+                Route data by <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">OSRM</a>.
+                Map tiles and place search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+                No turn-by-turn directions or live road conditions are provided.
+            </p>
+        </section>
+
+        <aside class="safe-route-guidance" aria-labelledby="safeRouteGuidanceHeading">
+            <div>
+                <p class="form-kicker">GENERAL SAFETY GUIDANCE · NOT LIVE ROAD DATA</p>
+                <h3 id="safeRouteGuidanceHeading">A few good habits for the road.</h3>
+            </div>
+            <ul id="safeRouteSafetyAdvice">
+                <li>Prefer major roads where appropriate and choose a route that suits your experience.</li>
+                <li>Avoid driving when tired. Take breaks and stop somewhere safe if you feel drowsy.</li>
+                <li>Check weather and road conditions before departure; this tool does not report live closures or hazards.</li>
+                <li>Share your trip details and expected arrival with a trusted person.</li>
+                <li>Keep emergency contacts accessible and know the local emergency number.</li>
+                <li>Before leaving, check fuel, vehicle condition and required documents.</li>
+            </ul>
+        </aside>
+    </section>
+
+    <section class="route-story-section" id="routeStory" aria-labelledby="routeStoryHeading">
+        <div class="route-story-heading">
+            <div>
+                <p class="form-kicker">ROUTESTORY · A JOURNAL FOR THE WAY</p>
+                <h2 id="routeStoryHeading">Give your plans<br><em>a story to remember.</em></h2>
+                <p>Turn a saved TripMind itinerary into a day-by-day travel journal. Story details come from your plan; RouteStory does not verify road proximity or live conditions.</p>
+            </div>
+            <span>06 / KEEP THE MOMENT</span>
+        </div>
+
+        <form class="route-story-form" id="routeStoryForm" action="{{ url_for('generate_route_story') }}">
+            <div class="route-story-fields">
+                <label>
+                    <span>SELECT A SAVED TRIPMIND ITINERARY</span>
+                    <select id="routeStoryItinerary" name="itinerary_id" required>
+                        <option value="">Choose an itinerary</option>
+                    </select>
+                </label>
+                <label>
+                    <span>STARTING LOCATION</span>
+                    <input id="routeStoryOrigin" type="text" readonly placeholder="From your itinerary">
+                </label>
+                <label>
+                    <span>DESTINATION</span>
+                    <input id="routeStoryDestination" type="text" readonly placeholder="From your itinerary">
+                </label>
+                <label>
+                    <span>TRIP DURATION</span>
+                    <input id="routeStoryDuration" type="text" readonly placeholder="From your itinerary">
+                </label>
+            </div>
+            <div class="route-story-form-actions">
+                <button class="button button-dark" id="routeStorySubmit" type="submit">Generate Route Story ↗</button>
+                <p class="route-story-status" id="routeStoryStatus" role="status" aria-live="polite">
+                    Choose a saved itinerary to begin.
+                </p>
+            </div>
+        </form>
+
+        <section class="route-story-results" id="routeStoryResults" aria-label="Generated travel story" hidden>
+            <div class="route-story-results-heading">
+                <div>
+                    <p class="form-kicker">YOUR TRAVEL JOURNAL</p>
+                    <h3 id="routeStoryTitle"></h3>
+                    <p class="route-story-provider" id="routeStoryProvider"></p>
+                </div>
+                <div class="route-story-actions" id="routeStoryActions" hidden>
+                    <button class="button button-dark" id="routeStoryCopy" type="button">Copy story</button>
+                    <button class="route-story-download" id="routeStoryDownload" type="button">Download .txt</button>
+                </div>
+            </div>
+            <p class="route-story-source-note" id="routeStorySourceNote"></p>
+            <div class="route-story-content" id="routeStoryContent"></div>
+        </section>
+    </section>
+
+    <section class="smartbudget-section" id="smartbudget">
+        <div class="smartbudget-heading">
+            <div>
+                <p class="form-kicker">SMARTBUDGET AI · TRAVEL, IN BALANCE</p>
+                <h2>Make every rupee<br><em>go further.</em></h2>
+                <p>Build an approximate trip budget, track what you spend and compare the two as you travel.</p>
+            </div>
+            <span>02 / SPEND WITH INTENTION</span>
+        </div>
+
+        <div class="smartbudget-notice">
+            <span>PLANNING ESTIMATES</span>
+            <p>Estimates use broad travel-style benchmarks, not verified destination-specific hotel, transport, food or ticket prices. Confirm current costs directly before booking.</p>
+        </div>
+
+        <form class="smartbudget-form" id="smartBudgetForm" action="{{ url_for('estimate_smart_budget') }}">
+            <div class="smartbudget-fields">
+                <label>
+                    <span>DESTINATION</span>
+                    <input type="text" name="destination" maxlength="120" placeholder="e.g. Jaipur" required>
+                </label>
+                <label>
+                    <span>TRAVEL DAYS</span>
+                    <input type="number" name="days" min="1" max="60" value="5" required>
+                </label>
+                <label>
+                    <span>TRAVELLERS</span>
+                    <input type="number" name="travellers" min="1" max="20" value="2" required>
+                </label>
+                <label>
+                    <span>TOTAL AVAILABLE BUDGET · INR</span>
+                    <input type="number" name="budget_inr" min="1" max="100000000" step="1" placeholder="e.g. 80000" required>
+                </label>
+                <label>
+                    <span>TRAVEL STYLE</span>
+                    <select name="travel_style" required>
+                        <option value="budget">Budget</option>
+                        <option value="comfort" selected>Comfort</option>
+                        <option value="luxury">Luxury</option>
+                    </select>
+                </label>
+            </div>
+            <button class="button button-dark smartbudget-estimate-button" id="smartBudgetEstimateButton" type="submit">
+                Estimate my trip ↗
+            </button>
+            <p class="smartbudget-status" id="smartBudgetStatus" role="status" aria-live="polite">
+                Estimates are approximate planning guidance, not live quotes.
+            </p>
+        </form>
+
+        <section class="smartbudget-results" id="smartBudgetResults" aria-label="Estimated travel budget" hidden>
+            <div class="smartbudget-metrics">
+                <article>
+                    <span>ESTIMATED TOTAL</span>
+                    <strong id="smartBudgetTotal">₹0</strong>
+                </article>
+                <article>
+                    <span>PER PERSON</span>
+                    <strong id="smartBudgetPerPerson">₹0</strong>
+                </article>
+                <article>
+                    <span>ESTIMATED DAILY SPEND · GROUP</span>
+                    <strong id="smartBudgetDaily">₹0</strong>
+                </article>
+                <article>
+                    <span>REMAINING VS ESTIMATE</span>
+                    <strong id="smartBudgetRemaining">₹0</strong>
+                </article>
+            </div>
+
+            <div class="smartbudget-chart-panel">
+                <div class="smartbudget-chart-heading">
+                    <div>
+                        <p class="form-kicker">ESTIMATE VS ACTUAL</p>
+                        <h3>Where the budget goes.</h3>
+                    </div>
+                    <div class="smartbudget-chart-legend" aria-label="Chart legend">
+                        <span><i class="smartbudget-legend-estimate"></i>Estimated</span>
+                        <span><i class="smartbudget-legend-actual"></i>Actual</span>
+                    </div>
+                </div>
+                <div class="smartbudget-chart" id="smartBudgetChart" role="img" aria-label="Estimated and actual expenses by category"></div>
+            </div>
+            <p class="smartbudget-assumption" id="smartBudgetAssumption"></p>
+            <button class="button button-dark smartbudget-save-button" id="smartBudgetSaveButton" type="button" disabled>
+                Save budget plan ↗
+            </button>
+        </section>
+
+        <section class="smartbudget-saved-plans" aria-labelledby="smartBudgetSavedHeading">
+            <div>
+                <p class="form-kicker">YOUR PREVIOUS PLANS</p>
+                <h3 id="smartBudgetSavedHeading">Pick up where you left off.</h3>
+            </div>
+            <div class="smartbudget-load-controls">
+                <label for="smartBudgetPlanSelect">SAVED BUDGET PLANS</label>
+                <div>
+                    <select id="smartBudgetPlanSelect" aria-describedby="smartBudgetPlansStatus">
+                        <option value="">Choose a saved plan</option>
+                    </select>
+                    <button class="smartbudget-secondary-button" id="smartBudgetLoadButton" type="button" disabled>Load plan</button>
+                </div>
+            </div>
+            <p class="smartbudget-status" id="smartBudgetPlansStatus" role="status" aria-live="polite">Your saved plans are private to your account.</p>
+        </section>
+
+        <section class="smartbudget-tracker" id="smartBudgetTracker" aria-labelledby="smartBudgetTrackerHeading" hidden>
+            <div class="smartbudget-tracker-heading">
+                <div>
+                    <p class="form-kicker">EXPENSE TRACKER</p>
+                    <h3 id="smartBudgetTrackerHeading">Keep the journey in balance.</h3>
+                </div>
+                <div class="smartbudget-actual-metrics">
+                    <span>ACTUAL SPENDING <strong id="smartBudgetActualSpent">₹0</strong></span>
+                    <span>LEFT FROM AVAILABLE BUDGET <strong id="smartBudgetActualRemaining">₹0</strong></span>
+                </div>
+            </div>
+
+            <form class="smartbudget-expense-form" id="smartBudgetExpenseForm">
+                <input type="hidden" name="expense_id" id="smartBudgetExpenseId">
+                <label>
+                    <span>CATEGORY</span>
+                    <select name="category" required>
+                        <option value="transportation">Transportation</option>
+                        <option value="accommodation">Accommodation</option>
+                        <option value="food">Food</option>
+                        <option value="activities">Activities and sightseeing</option>
+                        <option value="shopping_misc">Shopping and miscellaneous</option>
+                    </select>
+                </label>
+                <label>
+                    <span>AMOUNT · INR</span>
+                    <input type="number" name="amount_inr" min="1" max="1000000000" step="1" placeholder="e.g. 850" required>
+                </label>
+                <label>
+                    <span>DATE</span>
+                    <input type="date" name="expense_date" value="{{ min_trip_date }}" required>
+                </label>
+                <label>
+                    <span>SHORT DESCRIPTION</span>
+                    <input type="text" name="description" maxlength="160" placeholder="e.g. Museum entry" required>
+                </label>
+                <div class="smartbudget-expense-actions">
+                    <button class="button button-dark" id="smartBudgetExpenseSubmit" type="submit">Add expense ↗</button>
+                    <button class="smartbudget-secondary-button" id="smartBudgetExpenseCancel" type="button" hidden>Cancel edit</button>
+                </div>
+                <p class="smartbudget-status" id="smartBudgetExpenseStatus" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="smartbudget-tracker-grid">
+                <div class="smartbudget-expense-list-panel">
+                    <h4>Recorded expenses</h4>
+                    <ul class="smartbudget-expense-list" id="smartBudgetExpenseList"></ul>
+                </div>
+                <aside class="smartbudget-advice-panel">
+                    <p class="form-kicker">SMARTBUDGET AI</p>
+                    <h4>A little perspective.</h4>
+                    <p>Get practical suggestions based on your saved estimate and recorded expenses.</p>
+                    <button class="smartbudget-secondary-button" id="smartBudgetAdviceButton" type="button">Get budget advice ↗</button>
+                    <p class="smartbudget-status" id="smartBudgetAdviceStatus" role="status" aria-live="polite"></p>
+                    <ul class="smartbudget-advice-list" id="smartBudgetAdviceList"></ul>
+                    <small>General AI guidance only. It is not a quote or financial guarantee.</small>
+                </aside>
+            </div>
+        </section>
+    </section>
+
+    <section class="explore360-section" id="explore360">
+        <div class="explore360-heading">
+            <div>
+                <p class="form-kicker">EXPLORE360 · A SENSE OF PLACE</p>
+                <h2>Find somewhere<br><em>to feel.</em></h2>
+                <p>Browse a small editorial collection or search OpenStreetMap for a city or place. Map search does not show availability or live travel conditions.</p>
+            </div>
+            <span>DISCOVER / 06</span>
+        </div>
+
+        <div class="explore360-notice">
+            <span>CURATED IDEAS</span>
+            <p>The destination cards below are editorial starting points, not live search results or availability listings.</p>
+        </div>
+
+        <div class="explore360-controls">
+            <form
+                class="explore360-search"
+                id="explore360SearchForm"
+                method="GET"
+                action="{{ url_for('search_destinations') }}"
+            >
+                <label for="explore360Query">SEARCH A CITY OR PLACE</label>
+                <div>
+                    <input id="explore360Query" name="q" type="search" maxlength="120" placeholder="e.g. Jaipur, India" required>
+                    <button class="button button-dark" id="explore360SearchButton" type="submit">Search map ↗</button>
+                </div>
+            </form>
+
+            <div class="explore360-categories" aria-label="Filter curated destinations">
+                <button class="explore360-category is-active" type="button" data-category="all" aria-pressed="true">All ideas</button>
+                {% for category in explore_categories %}
+                    <button class="explore360-category" type="button" data-category="{{ category.id }}" aria-pressed="false">{{ category.label }}</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="explore360-status" id="explore360Status" role="status" aria-live="polite">
+            Search results are geocoded place names from OpenStreetMap, not availability or travel-condition data.
+        </div>
+
+        <div class="explore360-map-layout">
+            <div class="explore360-map-column">
+                <div id="explore360Map" role="application" aria-label="Interactive destination map"></div>
+                <p class="explore360-map-status" id="explore360MapStatus" role="status" aria-live="polite"></p>
+            </div>
+            <aside class="explore360-detail" id="explore360Detail" aria-live="polite" hidden>
+                <p class="form-kicker">A CLOSER LOOK</p>
+                <span class="explore360-detail-category" id="explore360DetailCategory"></span>
+                <h3 id="explore360DetailName"></h3>
+                <p class="explore360-detail-location" id="explore360DetailLocation"></p>
+                <p class="explore360-detail-description" id="explore360DetailDescription"></p>
+                <div class="explore360-detail-actions">
+                    <button class="button button-dark" id="explore360FavoriteButton" type="button">Save destination</button>
+                    <button class="explore360-plan-button" id="explore360PlanButton" type="button">Plan with TripMind ↗</button>
+                </div>
+            </aside>
+            <aside class="explore360-detail explore360-detail-empty" id="explore360EmptyDetail">
+                <span>SELECT A MARKER</span>
+                <h3>Your next story<br>starts somewhere.</h3>
+                <p>Choose a marker or a destination card to see its location and save it for later.</p>
+            </aside>
+        </div>
+
+        <div class="explore360-results-heading">
+            <div>
+                <p class="form-kicker" id="explore360ResultsKicker">THE EDITOR'S SHORTLIST</p>
+                <h3 id="explore360ResultsTitle">Places worth a closer look.</h3>
+            </div>
+            <span id="explore360ResultsCount"></span>
+        </div>
+        <div class="explore360-card-grid" id="explore360Cards"></div>
+
+        <div class="explore360-favorites">
+            <div>
+                <p class="form-kicker">YOUR SAVED PLACES</p>
+                <h3>Keep a place close.</h3>
+            </div>
+            <p class="explore360-favorites-status" id="explore360FavoritesStatus" role="status" aria-live="polite"></p>
+            <div class="explore360-favorite-grid" id="explore360Favorites"></div>
+        </div>
+
+        <p class="explore360-attribution">
+            Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+            Place search by OpenStreetMap Nominatim. Curated cards are editorial examples; confirm details before travel.
+        </p>
+        <script id="explore360SeedData" type="application/json">{{ curated_destinations|tojson }}</script>
+    </section>
+
+    <section class="dashboard-profile">
+        <div class="profile-heading">
+            <span>YOUR ACCOUNT</span>
+            <span class="profile-status">● ACTIVE</span>
+        </div>
+
+        <div class="profile-details">
+            <div>
+                <span>FULL NAME</span>
+                <strong>{{ user.name }}</strong>
+            </div>
+            <div>
+                <span>EMAIL ADDRESS</span>
+                <strong>{{ user.email }}</strong>
+            </div>
+            <div>
+                <span>MEMBER SINCE</span>
+                <strong>{{ user.created_at[:10] if user.created_at else "Recently" }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="form-kicker">YOUR TRAVEL TOOLKIT</p>
+                <h2>Where will you<br><em>go next?</em></h2>
+            </div>
+            <span>EXPLORE / 05</span>
+        </div>
+
+        <div class="dashboard-feature-grid">
+
+            <a href="#myjourney" class="dashboard-card planner-card">
+                <span>00 / YOUR JOURNEY</span>
+                <div>
+                    <h3>My Journey</h3>
+                    <p>Keep trips, saved destinations, itineraries and notes together.</p>
+                </div>
+                <strong>↗</strong>
+            </a>
+
+            <a href="#tripmind" class="dashboard-card planner-card">
+                <span>01 / PLAN</span>
+                <div>
+                    <h3>TripMind AI</h3>
+                    <p>Start planning your next journey.</p>
+                </div>
+                <strong>↗</strong>
+            </a>
+
+            <a href="{{ url_for('home') }}#discover" class="dashboard-card discover-card">
+                <span>02 / DISCOVER</span>
+                <div>
+                    <h3>HiddenTrail</h3>
+                    <p>Find beautiful places and hidden gems.</p>
+                </div>
+                <strong>↗</strong>
+            </a>
+
+            <a href="#weatherwise" class="dashboard-card weatherwise-toolkit-card">
+                <span>03 / WEATHER</span>
+                <div>
+                    <h3>WeatherWise AI</h3>
+                    <p>Check destination weather and prepare for the days ahead.</p>
+                </div>
+                <strong>↗</strong>
+            </a>
+
+            <a href="#safeRoute" class="dashboard-card safety-card">
+                <span>04 / TRAVEL SMART</span>
+                <div>
+                    <h3>SafeRoute</h3>
+                    <p>Compare available road routes and prepare for the journey.</p>
+                </div>
+                <strong>PLAN A ROUTE ↗</strong>
+            </a>
+
+            <a href="#smartbudget" class="dashboard-card expense-card">
+                <span>05 / BUDGET</span>
+                <div>
+                    <h3>SmartBudget AI</h3>
+                    <p>Estimate costs, save a plan and keep your expenses in view.</p>
+                </div>
+                <strong>↗</strong>
+            </a>
+
+            <a href="#routeStory" class="dashboard-card story-card">
+                <span>06 / REMEMBER</span>
+                <div>
+                    <h3>RouteStory</h3>
+                    <p>Turn a saved itinerary into a keepsake travel journal.</p>
+                </div>
+                <strong>CREATE A STORY ↗</strong>
+            </a>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="dashboard-footer">
+    <span>© 2026 TRIPVERSE AI</span>
+    <a href="{{ url_for('home') }}">BACK TO HOMEPAGE ↑</a>
+</footer>
+
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</body>
+</html>
